@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Trading Tracker</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>📊 Trading Tracker</h1>
+
+    <form id="tradeForm">
+        <input type="text" id="pair" placeholder="Pair (e.g BTCUSD)" required>
+        <input type="number" id="entry" placeholder="Entry Price" required>
+        <input type="number" id="exit" placeholder="Exit Price" required>
+
+        <select id="type">
+            <option value="Buy">Buy</option>
+            <option value="Sell">Sell</option>
+        </select>
+
+        <button type="submit">Add Trade</button>
+    </form>
+
+    <h2>📜 Trade History</h2>
+    <ul id="tradeList"></ul>
+
+    <h2>📈 Stats</h2>
+    <p id="stats">No trades yet</p>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

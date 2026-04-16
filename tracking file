@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Trading Tracker</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>📊 Trading Tracker</h1>
+
+    <form id="tradeForm">
+        <input type="text" id="pair" placeholder="Pair (e.g BTCUSD)" required>
+        <input type="number" id="entry" placeholder="Entry Price" required>
+        <input type="number" id="exit" placeholder="Exit Price" required>
+
+        <select id="type">
+            <option value="Buy">Buy</option>
+            <option value="Sell">Sell</option>
+        </select>
+
+        <button type="submit">Add Trade</button>
+    </form>
+
+    <h2>📜 Trade History</h2>
+    <ul id="tradeList"></ul>
+
+    <h2>📈 Stats</h2>
+    <p id="stats">No trades yet</p>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
+body {
+    background: #0d1117;
+    color: #e6edf3;
+    font-family: Arial, sans-serif;
+    padding: 20px;
+}
+
+.container {
+    max-width: 600px;
+    margin: auto;
+}
+
+h1, h2 {
+    text-align: center;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+input, select {
+    padding: 10px;
+    border: none;
+    border-radius: 5px;
+}
+
+button {
+    padding: 10px;
+    background: #238636;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #2ea043;
+}
+
+ul {
+    list-style: none;
+    padding: 0;
+}
+
+li {
+    background: #161b22;
+    margin: 5px 0;
+    padding: 10px;
+    border-radius: 5px;
+}
+let trades = JSON.parse(localStorage.getItem("trades")) || [];
+
+const form = document.getElementById("tradeForm");
+const list = document.getElementById("tradeList");
+const stats = document.getElementById("stats");
+
+form.addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const pair = document.getElementById("pair").value;
+    const entry = parseFloat(document.getElementById("entry").value);
+    const exit = parseFloat(document.getElementById("exit").value);
+    const type = document.getElementById("type").value;
+
+    let profit = type === "Buy" ? (exit - entry) : (entry - exit);
+
+    const trade = { pair, entry, exit, type, profit };
+
+    trades.push(trade);
+    localStorage.setItem("trades", JSON.stringify(trades));
+
+    form.reset();
+    displayTrades();
+});
+
+function displayTrades() {
+    list.innerHTML = "";
+
+    let wins = 0;
+    let totalProfit = 0;
+
+    trades.forEach((t, index) => {
+        const li = document.createElement("li");
+
+        li.textContent = `${index + 1}. ${t.pair} | ${t.type} | Profit: ${t.profit.toFixed(2)}`;
+
+        list.appendChild(li);
+
+        if (t.profit > 0) wins++;
+        totalProfit += t.profit;
+    });
+
+    let winRate = trades.length ? (wins / trades.length * 100).toFixed(2) : 0;
+
+    stats.textContent = `
+        Trades: ${trades.length} | 
+        Wins: ${wins} | 
+        Win Rate: ${winRate}% | 
+        Total Profit: ${totalProfit.toFixed(2)}
+    `;
+}
+
+displayTrades();

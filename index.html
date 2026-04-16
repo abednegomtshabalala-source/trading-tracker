@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Trading Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="dashboard">
+
+    <!-- HEADER -->
+    <div class="header">
+        <h1>📊 Trading Dashboard</h1>
+        <p>Track performance. Improve consistency.</p>
+    </div>
+
+    <!-- STATS CARDS -->
+    <div class="stats">
+        <div class="card">
+            <h3>Total Trades</h3>
+            <p id="totalTrades">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Win Rate</h3>
+            <p id="winRate">0%</p>
+        </div>
+
+        <div class="card">
+            <h3>Total Profit</h3>
+            <p id="totalProfit">0</p>
+        </div>
+    </div>
+
+    <!-- FORM -->
+    <div class="form-box">
+        <h2>Add Trade</h2>
+
+        <form id="tradeForm">
+            <input type="text" id="pair" placeholder="Pair (BTCUSD)" required>
+            <input type="number" id="entry" placeholder="Entry Price" required>
+            <input type="number" id="exit" placeholder="Exit Price" required>
+
+            <select id="type">
+                <option value="Buy">Buy</option>
+                <option value="Sell">Sell</option>
+            </select>
+
+            <button type="submit">Add Trade</button>
+        </form>
+    </div>
+
+    <!-- TRADE LIST -->
+    <div class="table-box">
+        <h2>Trade History</h2>
+        <ul id="tradeList"></ul>
+    </div>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #0b0f19;
+    color: #e6edf3;
+}
+
+/* DASHBOARD LAYOUT */
+.dashboard {
+    max-width: 1000px;
+    margin: auto;
+    padding: 20px;
+}
+
+/* HEADER */
+.header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.header h1 {
+    margin-bottom: 5px;
+}
+
+/* STATS */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.card {
+    background: #161b22;
+    padding: 15px;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 0 10px rgba(0,0,0,0.3);
+}
+
+.card h3 {
+    margin: 0;
+    font-size: 14px;
+    color: #9aa4b2;
+}
+
+.card p {
+    font-size: 22px;
+    margin-top: 10px;
+}
+
+/* FORM */
+.form-box {
+    background: #161b22;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+form {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+input, select {
+    flex: 1;
+    padding: 10px;
+    border-radius: 6px;
+    border: none;
+    background: #0b0f19;
+    color: white;
+}
+
+button {
+    padding: 10px 15px;
+    background: #238636;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #2ea043;
+}
+
+/* TABLE */
+.table-box {
+    background: #161b22;
+    padding: 15px;
+    border-radius: 10px;
+}
+
+ul {
+    list-style: none;
+    padding: 0;
+}
+
+li {
+    padding: 10px;
+    margin: 5px 0;
+    border-radius: 6px;
+    background: #0b0f19;
+    display: flex;
+    justify-content: space-between;
+}
+
+/* PROFIT COLORS */
+.profit {
+    color: #2ea043;
+}
+
+.loss {
+    color: #f85149;
+}
+let trades = JSON.parse(localStorage.getItem("trades")) || [];
+
+const form = document.getElementById("tradeForm");
+const list = document.getElementById("tradeList");
+
+const totalTradesEl = document.getElementById("totalTrades");
+const winRateEl = document.getElementById("winRate");
+const totalProfitEl = document.getElementById("totalProfit");
+
+form.addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const pair = document.getElementById("pair").value;
+    const entry = parseFloat(document.getElementById("entry").value);
+    const exit = parseFloat(document.getElementById("exit").value);
+    const type = document.getElementById("type").value;
+
+    let profit = type === "Buy" ? (exit - entry) : (entry - exit);
+
+    trades.push({ pair, entry, exit, type, profit });
+
+    localStorage.setItem("trades", JSON.stringify(trades));
+
+    form.reset();
+    displayTrades();
+});
+
+function displayTrades() {
+    list.innerHTML = "";
+
+    let wins = 0;
+    let totalProfit = 0;
+
+    trades.forEach((t, index) => {
+
+        const li = document.createElement("li");
+
+        let statusClass = t.profit >= 0 ? "profit" : "loss";
+
+        li.innerHTML = `
+            <span>${index + 1}. ${t.pair} (${t.type})</span>
+            <span class="${statusClass}">${t.profit.toFixed(2)}</span>
+        `;
+
+        list.appendChild(li);
+
+        if (t.profit > 0) wins++;
+        totalProfit += t.profit;
+    });
+
+    let winRate = trades.length ? (wins / trades.length * 100).toFixed(2) : 0;
+
+    totalTradesEl.textContent = trades.length;
+    winRateEl.textContent = winRate + "%";
+    totalProfitEl.textContent = totalProfit.toFixed(2);
+}
+
+displayTrades();
